@@ -8,7 +8,7 @@ BOT_USER = "@julia..calr:matrix.org"
 BOT_PASS = os.environ["BOT_PASS"]
 GROQ_API_KEY = os.environ["GROQ_API_KEY"]
 ALLOWED = "@lothric_filate:matrix.org"
-MODEL = "llama-3.3-70b-versatile"
+MODEL = "openai/gpt-oss-120b"
 LOG = "transcript.jsonl"
 
 ai = OpenAI(
