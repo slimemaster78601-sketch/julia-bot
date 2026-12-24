@@ -65,7 +65,7 @@ async def on_message(room, event):
         response = ai.chat.completions.create(
             model=MODEL,
             max_tokens=200,
-            temperature=0.65,
+            temperature=0.8,
             messages=[{"role": "system", "content": persona}] + msgs[-30:],
         )
         reply = clean_text(response.choices[0].message.content)
