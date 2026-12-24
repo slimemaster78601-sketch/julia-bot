@@ -22,7 +22,7 @@ class PingHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
         self.end_headers()
-        self.wfile.write(b"julaca is alive")
+        self.wfile.write(b"julia is alive")
     def log_message(self, format, *args):
         pass
 
@@ -78,7 +78,7 @@ async def on_message(room, event):
                 await client.room_typing(room.room_id, typing_state=True, timeout=5000)
                 await asyncio.sleep(random.uniform(0.8, 1.5))
             await client.room_send(room.room_id, "m.room.message", {"msgtype": "m.text", "body": bubble})
-            print(f"[SENT] julaca: {bubble}")
+            print(f"[SENT] julia: {bubble}")
     except Exception as e:
         print("[ERROR]", e)
         traceback.print_exc()
