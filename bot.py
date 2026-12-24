@@ -64,11 +64,16 @@ async def on_message(room, event):
 
         response = ai.chat.completions.create(
             model=MODEL,
-            max_tokens=200,
-            temperature=0.8,
+            max_tokens=1024,
+            temperature=0.85,
             messages=[{"role": "system", "content": persona}] + msgs[-30:],
         )
-        reply = clean_text(response.choices[0].message.content)
+        raw = response.choices[0].message.content or ""
+        reply = clean_text(raw)
+        if not reply:
+            print("[EMPTY REPLY] finish_reason:", response.choices[0].finish_reason)
+            return
+
         msgs.append({"role": "assistant", "content": reply})
         log("bot", reply)
 
