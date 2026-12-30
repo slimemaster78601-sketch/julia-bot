@@ -78,6 +78,7 @@ async def on_message(room, event):
         log("bot", reply)
 
         bubbles = [line.strip() for line in reply.split("\n") if line.strip()]
+        await asyncio.sleep(random.uniform(3.0, 10.0))
         for i, bubble in enumerate(bubbles):
             if i > 0:
                 await client.room_typing(room.room_id, typing_state=True, timeout=5000)
