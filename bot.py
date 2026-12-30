@@ -49,15 +49,28 @@ async def on_invite(room, event):
         await client.join(room.room_id)
         print("[JOINED] Bot joined the room!")
 
+async def load_history(room_id, current):
+    try:
+        response = await client.room_messages(room_id, limit=100)
+        past = [{"role": "user" if e.sender == ALLOWED else "assistant", "content": e.body} for e in reversed(response.chunk) if isinstance(e, RoomMessageText) and e.sender in (ALLOWED, BOT_USER) and e.server_timestamp < current.server_timestamp]
+        return past[-60:]
+    except Exception:
+        traceback.print_exc()
+        return []
+
+seen_events = {}
 async def on_message(room, event):
     if event.sender != ALLOWED:
         return
+    if event.event_id in seen_events: return
+    seen_events[event.event_id] = None
+    if len(seen_events) > 1000: seen_events.pop(next(iter(seen_events)))
     print(f"[MSG] Lothric: {event.body}")
     log("human", event.body)
 
     try:
         persona = open("persona.txt", encoding="utf-8").read()
-        msgs = history.setdefault(room.room_id, [])
+        msgs = history[room.room_id] if room.room_id in history else history.setdefault(room.room_id, await load_history(room.room_id, event))
         msgs.append({"role": "user", "content": event.body})
 
         await client.room_typing(room.room_id, typing_state=True, timeout=20000)
@@ -66,15 +79,16 @@ async def on_message(room, event):
             model=MODEL,
             max_tokens=1024,
             temperature=0.85,
-            messages=[{"role": "system", "content": persona}] + msgs[-30:],
+            messages=[{"role": "system", "content": persona}] + msgs[-60:],
         )
         raw = response.choices[0].message.content or ""
-        reply = clean_text(raw)
+        reply = "\n".join(dict.fromkeys(line.strip() for line in clean_text(raw).split("\n") if line.strip()))
         if not reply:
             print("[EMPTY REPLY] finish_reason:", response.choices[0].finish_reason)
             return
 
         msgs.append({"role": "assistant", "content": reply})
+        del msgs[:-60]
         log("bot", reply)
 
         bubbles = [line.strip() for line in reply.split("\n") if line.strip()]
